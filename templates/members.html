@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Members - Discord Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header h2 {
+            color: #333;
+        }
+        
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .members-table {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .role-tag {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin: 2px;
+            background: #e0e0e0;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status-online {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-offline {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        
+        .status-idle {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-dnd {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 2px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .nickname-btn {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .ban-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .kick-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 20px;
+        }
+        
+        .page-btn {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            background: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        
+        .page-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .page-btn:hover:not(.active) {
+            background: #f0f0f0;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .header {
+                flex-direction: column;
+            }
+            .search-box {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    < <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link">👥 Members</a>
+            <a href="/channels" class="nav-link">📺 Channels</a>
+            <a href="/roles" class="nav-link">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+        </div>
+
+        <div class="container">
+            <div class="header">
+                <h2>👥 Server Members</h2>
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="Search members..." onkeyup="filterMembers()">
+                </div>
+            </div>
+
+            <div class="stats" id="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Total Members:</span>
+                    <span class="stat-value" id="totalMembers">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Humans:</span>
+                    <span class="stat-value" id="totalHumans">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Bots:</span>
+                    <span class="stat-value" id="totalBots">0</span>
+                </div>
+            </div>
+
+            <div class="members-table" id="membersTable">
+                <div class="loading">Loading members...</div>
+            </div>
+
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <!-- Nickname Modal -->
+        <div id="nicknameModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('nicknameModal')">&times;</span>
+                <h3>✏️ Change Nickname</h3>
+                <form method="POST" action="/nickname" id="nicknameForm">
+                    <input type="hidden" name="user_id" id="nicknameUserId">
+                    <div class="form-group">
+                        <label>New Nickname:</label>
+                        <input type="text" name="nickname" id="nicknameInput" placeholder="Enter new nickname">
+                    </div>
+                    <button type="submit" class="nickname-btn">Change Nickname</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Ban Modal -->
+        <div id="banModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('banModal')">&times;</span>
+                <h3>⛔ Ban User</h3>
+                <form method="POST" action="/ban" id="banForm">
+                    <input type="hidden" name="user_id" id="banUserId">
+                    <div class="form-group">
+                        <label>Reason:</label>
+                        <textarea name="reason" placeholder="Enter ban reason..."></textarea>
+                    </div>
+                    <button type="submit" class="ban-btn">Ban User</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Kick Modal -->
+        <div id="kickModal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal('kickModal')">&times;</span>
+                <h3>👢 Kick User</h3>
+                <form method="POST" action="/kick" id="kickForm">
+                    <input type="hidden" name="user_id" id="kickUserId">
+                    <div class="form-group">
+                        <label>Reason:</label>
+                        <textarea name="reason" placeholder="Enter kick reason..."></textarea>
+                    </div>
+                    <button type="submit" class="kick-btn">Kick User</button>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            let allMembers = [];
+            let currentPage = 1;
+            const membersPerPage = 50;
+
+            // Fetch members on load
+            fetch('/api/members')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.members) {
+                        allMembers = data.members;
+                        updateStats();
+                        displayMembers();
+                    } else {
+                        document.getElementById('membersTable').innerHTML = '<div class="loading">Error loading members</div>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('membersTable').innerHTML = '<div class="loading">Error loading members</div>';
+                });
+
+            function updateStats() {
+                const humans = allMembers.filter(m => !m.bot).length;
+                const bots = allMembers.filter(m => m.bot).length;
+
+                document.getElementById('totalMembers').textContent = allMembers.length;
+                document.getElementById('totalHumans').textContent = humans;
+                document.getElementById('totalBots').textContent = bots;
+            }
+
+            function displayMembers() {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const filtered = allMembers.filter(m =>
+                    m.name.toLowerCase().includes(searchTerm) ||
+                    (m.nick && m.nick.toLowerCase().includes(searchTerm)) ||
+                    m.id.includes(searchTerm)
+                );
+
+                const start = (currentPage - 1) * membersPerPage;
+                const end = start + membersPerPage;
+                const pageMembers = filtered.slice(start, end);
+
+                let html = '<table><tr><th>User</th><th>ID</th><th>Nickname</th><th>Status</th><th>Roles</th><th>Joined</th><th>Actions</th></tr>';
+
+                pageMembers.forEach(member => {
+                    const statusClass = member.status === 'online' ? 'status-online' :
+                        member.status === 'idle' ? 'status-idle' :
+                        member.status === 'dnd' ? 'status-dnd' : 'status-offline';
+
+                    const roles = member.roles.slice(0, 3).map(r =>
+                        `<span class="role-tag">${r.name}</span>`
+                    ).join('');
+
+                    const rolesDisplay = roles + (member.roles.length > 3 ? ` +${member.roles.length - 3}` : '');
+
+                    html += `<tr>
+                    <td>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="member-avatar">${member.name.charAt(0).toUpperCase()}</div>
+                            ${member.name} ${member.bot ? '🤖' : ''}
+                        </div>
+                    </td>
+                    <td>${member.id}</td>
+                    <td>${member.nick || '-'}</td>
+                    <td><span class="status-badge ${statusClass}">${member.status}</span></td>
+                    <td>${rolesDisplay}</td>
+                    <td>${new Date(member.joined_at).toLocaleDateString()}</td>
+                    <td>
+                        <button class="action-btn nickname-btn" onclick="openNicknameModal('${member.id}')">✏️ Nick</button>
+                        <button class="action-btn ban-btn" onclick="openBanModal('${member.id}')">⛔ Ban</button>
+                        <button class="action-btn kick-btn" onclick="openKickModal('${member.id}')">👢 Kick</button>
+                    </td>
+                </tr>`;
+                });
+
+                html += '</table>';
+                document.getElementById('membersTable').innerHTML = html;
+
+                // Update pagination
+                updatePagination(filtered.length);
+            }
+
+            function updatePagination(total) {
+                const totalPages = Math.ceil(total / membersPerPage);
+                let paginationHtml = '';
+
+                for (let i = 1; i <= totalPages; i++) {
+                    paginationHtml += `<button class="page-btn ${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+                }
+
+                document.getElementById('pagination').innerHTML = paginationHtml;
+            }
+
+            function goToPage(page) {
+                currentPage = page;
+                displayMembers();
+            }
+
+            function filterMembers() {
+                currentPage = 1;
+                displayMembers();
+            }
+
+            function openNicknameModal(userId) {
+                document.getElementById('nicknameUserId').value = userId;
+                document.getElementById('nicknameModal').style.display = 'block';
+            }
+
+            function openBanModal(userId) {
+                document.getElementById('banUserId').value = userId;
+                document.getElementById('banModal').style.display = 'block';
+            }
+
+            function openKickModal(userId) {
+                document.getElementById('kickUserId').value = userId;
+                document.getElementById('kickModal').style.display = 'block';
+            }
+
+            function closeModal(modalId) {
+                document.getElementById(modalId).style.display = 'none';
+            }
+
+            // Close modal when clicking outside
+            window.onclick = function(event) {
+                if (event.target.className === 'modal') {
+                    event.target.style.display = 'none';
+                }
+            }
+        </script>
+</body>
+
+</html>

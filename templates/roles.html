@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Role Management - Discord Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: #f0f0f0;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header h2 {
+            color: #333;
+        }
+        
+        .create-btn {
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: opacity 0.3s;
+        }
+        
+        .create-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .roles-table {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        tr:hover {
+            background: #f9f9f9;
+        }
+        
+        .role-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-block;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .role-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        
+        .permission-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            background: #e9ecef;
+            color: #495057;
+            margin: 2px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 2px;
+            text-decoration: none;
+            display: inline-block;
+            transition: opacity 0.3s;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .view-btn {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .edit-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            font-size: 18px;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .create-btn {
+                text-align: center;
+            }
+            table {
+                font-size: 14px;
+            }
+            td,
+            th {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link">👥 Members</a>
+            <a href="/channels" class="nav-link">📺 Channels</a>
+            <a href="/roles" class="nav-link">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h2>📋 Role Management</h2>
+            <a href="/roles/create" class="create-btn">➕ Create New Role</a>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-item">
+                <span class="stat-label">Total Roles:</span>
+                <span class="stat-value" id="totalRoles">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Managed Roles:</span>
+                <span class="stat-value" id="managedRoles">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Mentionable Roles:</span>
+                <span class="stat-value" id="mentionableRoles">0</span>
+            </div>
+        </div>
+
+        <div class="roles-table" id="rolesTable">
+            <div class="loading">Loading roles...</div>
+        </div>
+    </div>
+
+    <script>
+        let allRoles = [];
+
+        // Fetch roles on load
+        fetch('/api/roles')
+            .then(response => response.json())
+            .then(data => {
+                if (data.roles) {
+                    allRoles = data.roles;
+                    updateStats();
+                    displayRoles();
+                } else {
+                    document.getElementById('rolesTable').innerHTML = '<div class="loading">Error loading roles</div>';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('rolesTable').innerHTML = '<div class="loading">Error loading roles</div>';
+            });
+
+        function updateStats() {
+            const totalRoles = allRoles.length;
+            const managedRoles = allRoles.filter(r => r.managed).length;
+            const mentionableRoles = allRoles.filter(r => r.mentionable).length;
+
+            document.getElementById('totalRoles').textContent = totalRoles;
+            document.getElementById('managedRoles').textContent = managedRoles;
+            document.getElementById('mentionableRoles').textContent = mentionableRoles;
+        }
+
+        function displayRoles() {
+            let html = '<table><tr><th>Role</th><th>ID</th><th>Color</th><th>Position</th><th>Members</th><th>Properties</th><th>Actions</th></tr>';
+
+            // Sort by position (highest first)
+            const sortedRoles = [...allRoles].sort((a, b) => b.position - a.position);
+
+            sortedRoles.forEach(role => {
+                        if (role.name === '@everyone') return;
+
+                        const colorStyle = role.color ? `background: ${role.color};` : 'background: #99aab5;';
+                        const roleTagStyle = role.color ? `background: ${role.color};` : 'background: #99aab5;';
+
+                        let properties = [];
+                        if (role.hoist) properties.push('📌 Displayed separately');
+                        if (role.mentionable) properties.push('📢 Mentionable');
+                        if (role.managed) properties.push('🤖 Managed');
+
+                        html += `<tr>
+                    <td>
+                        <span class="role-tag" style="${roleTagStyle}">${role.name}</span>
+                    </td>
+                    <td>${role.id}</td>
+                    <td><span class="role-color" style="${colorStyle}"></span></td>
+                    <td>${role.position}</td>
+                    <td>${role.member_count || 0}</td>
+                    <td>
+                        ${properties.map(p => `<span class="permission-badge">${p}</span>`).join('')}
+                    </td>
+                    <td>
+                        <a href="/roles/${role.id}" class="action-btn view-btn">👁️ View</a>
+                        <a href="/roles/${role.id}" class="action-btn edit-btn">✏️ Edit</a>
+                        ${!role.managed ? `<button class="action-btn delete-btn" onclick="deleteRole('${role.id}', '${role.name.replace(/'/g, "\\'")}')">🗑️ Delete</button>` : ''}
+                    </td>
+                </tr>`;
+            });
+            
+            html += '</table>';
+            document.getElementById('rolesTable').innerHTML = html;
+        }
+        
+        function deleteRole(roleId, roleName) {
+            if (!confirm(`Are you sure you want to delete the role "${roleName}"? This cannot be undone!`)) return;
+            
+            fetch(`/api/roles/${roleId}/delete`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'}
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert(`✅ Role "${roleName}" deleted successfully!`);
+                    // Remove from list
+                    allRoles = allRoles.filter(r => r.id !== roleId);
+                    updateStats();
+                    displayRoles();
+                } else {
+                    alert('❌ Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                alert('❌ Error: ' + error);
+            });
+        }
+    </script>
+</body>
+
+</html>

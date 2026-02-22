@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Bot Permissions - Discord Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: #f0f0f0;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .back-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .back-btn:hover {
+            background: #5a67d8;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header h2 {
+            color: #333;
+        }
+        
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .permission-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .permission-section h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .permission-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .permission-item:last-child {
+            border-bottom: none;
+        }
+        
+        .permission-name {
+            flex: 1;
+            color: #555;
+        }
+        
+        .permission-status {
+            width: 80px;
+            text-align: right;
+            font-weight: 600;
+        }
+        
+        .status-enabled {
+            color: #28a745;
+        }
+        
+        .status-disabled {
+            color: #dc3545;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .guild-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .guild-info p {
+            margin: 5px 0;
+            color: #555;
+        }
+        
+        .guild-info strong {
+            color: #333;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .back-btn {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link">👥 Members</a>
+            <a href="/channels" class="nav-link">📺 Channels</a>
+            <a href="/roles" class="nav-link">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h2>🔑 Bot Permissions</h2>
+            <a href="/permissions" class="back-btn">🔄 Refresh</a>
+        </div>
+
+        {% if error %}
+        <div class="error">
+            <p>❌ Error loading permissions: {{ error }}</p>
+            <p style="margin-top: 10px;">Make sure the bot is running and API key is correct.</p>
+        </div>
+        {% elif permissions %}
+        <div class="guild-info">
+            <p><strong>Guild:</strong> {{ permissions.guild }}</p>
+            <p><strong>Bot:</strong> {{ permissions.bot_name }}</p>
+        </div>
+
+        <div class="permissions-grid">
+            <!-- General Permissions -->
+            <div class="permission-section">
+                <h3>⚙️ General Permissions</h3>
+                {% for key, value in permissions.permissions.items() %} {% if key in ['administrator', 'view_audit_log', 'manage_guild', 'manage_roles', 'manage_channels', 'kick_members', 'ban_members', 'create_instant_invite', 'change_nickname', 'manage_nicknames',
+                'manage_emojis', 'manage_webhooks', 'view_channel', 'moderate_members', 'view_guild_insights'] %}
+                <div class="permission-item">
+                    <span class="permission-name">{{ key.replace('_', ' ').title() }}</span>
+                    <span class="permission-status {% if value %}status-enabled{% else %}status-disabled{% endif %}">
+                            {% if value %}✅{% else %}❌{% endif %}
+                        </span>
+                </div>
+                {% endif %} {% endfor %}
+            </div>
+
+            <!-- Text Permissions -->
+            <div class="permission-section">
+                <h3>📝 Text Permissions</h3>
+                {% for key, value in permissions.permissions.items() %} {% if key in ['send_messages', 'create_public_threads', 'create_private_threads', 'send_messages_in_threads', 'send_tts_messages', 'manage_messages', 'pin_messages', 'manage_threads', 'embed_links',
+                'attach_files', 'read_message_history', 'mention_everyone', 'use_external_emojis', 'use_external_stickers', 'add_reactions', 'use_application_commands', 'use_embedded_activities', 'use_external_apps', 'create_polls', 'send_voice_messages',
+                'bypass_slowmode'] %}
+                <div class="permission-item">
+                    <span class="permission-name">{{ key.replace('_', ' ').title() }}</span>
+                    <span class="permission-status {% if value %}status-enabled{% else %}status-disabled{% endif %}">
+                            {% if value %}✅{% else %}❌{% endif %}
+                        </span>
+                </div>
+                {% endif %} {% endfor %}
+            </div>
+
+            <!-- Voice Permissions -->
+            <div class="permission-section">
+                <h3>🎤 Voice Permissions</h3>
+                {% for key, value in permissions.permissions.items() %} {% if key in ['connect', 'speak', 'stream', 'mute_members', 'deafen_members', 'move_members', 'use_voice_activation', 'priority_speaker', 'request_to_speak', 'use_soundboard', 'use_external_sounds',
+                'set_voice_channel_status'] %}
+                <div class="permission-item">
+                    <span class="permission-name">{{ key.replace('_', ' ').title() }}</span>
+                    <span class="permission-status {% if value %}status-enabled{% else %}status-disabled{% endif %}">
+                            {% if value %}✅{% else %}❌{% endif %}
+                        </span>
+                </div>
+                {% endif %} {% endfor %}
+            </div>
+        </div>
+        {% else %}
+        <div class="error">
+            <p>❌ No permission data available.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Channel Messages - Discord Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: #f0f0f0;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header h2 {
+            color: #333;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            background: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #5a6268;
+        }
+        
+        .channel-info {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .channel-name {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .channel-id {
+            color: #666;
+            font-family: monospace;
+        }
+        
+        .message-input {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .message-input textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+        
+        .message-input textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .message-input button {
+            background: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .message-input button:hover {
+            background: #218838;
+        }
+        
+        .messages-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .message-item {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            transition: background 0.3s;
+        }
+        
+        .message-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .message-item.bot-message {
+            background: #f0f0f0;
+        }
+        
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .message-author {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .author-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .author-name {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .author-badge {
+            font-size: 12px;
+            padding: 2px 6px;
+            border-radius: 3px;
+            background: #6c757d;
+            color: white;
+        }
+        
+        .message-time {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .message-content {
+            color: #333;
+            line-height: 1.6;
+            margin-left: 42px;
+        }
+        
+        .message-attachments {
+            margin-left: 42px;
+            margin-top: 10px;
+        }
+        
+        .attachment-link {
+            display: inline-block;
+            padding: 8px 15px;
+            background: #e9ecef;
+            border-radius: 5px;
+            color: #495057;
+            text-decoration: none;
+            font-size: 12px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+        
+        .attachment-link:hover {
+            background: #dee2e6;
+        }
+        
+        .message-reactions {
+            margin-left: 42px;
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .reaction {
+            padding: 4px 10px;
+            background: #e9ecef;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .message-actions {
+            margin-left: 42px;
+            margin-top: 10px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        
+        .action-btn:hover {
+            opacity: 0.8;
+        }
+        
+        .edit-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .load-more {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .load-more button {
+            background: #667eea;
+            color: white;
+            padding: 10px 30px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .load-more button:hover {
+            background: #5a67d8;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            font-size: 18px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .close:hover {
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .purge-controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        
+        .purge-controls .form-group {
+            flex: 1;
+            min-width: 200px;
+            margin-bottom: 0;
+        }
+        
+        .purge-controls .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+        
+        .purge-btn {
+            background: #dc3545;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .purge-btn:hover {
+            background: #c82333;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .message-header {
+                flex-direction: column;
+            }
+            .purge-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link">👥 Members</a>
+            <a href="/channels" class="nav-link">📺 Channels</a>
+            <a href="/roles" class="nav-link">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h2>📝 Channel Messages</h2>
+            <a href="/channels/{{ channel_id }}" class="back-btn">← Back to Channel</a>
+        </div>
+
+        <div class="channel-info" id="channelInfo">
+            <div>
+                <span class="channel-name" id="channelName"></span>
+                <span class="channel-id" id="channelId"></span>
+            </div>
+        </div>
+
+        <div class="purge-controls">
+            <div class="form-group">
+                <label>Purge Messages</label>
+                <input type="number" id="purgeAmount" value="10" min="1" max="100">
+            </div>
+            <div class="form-group">
+                <label>Filter by User ID (optional)</label>
+                <input type="text" id="purgeUser" placeholder="User ID">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="purgeBots">
+                <label for="purgeBots">Bots only</label>
+            </div>
+            <button class="purge-btn" onclick="purgeMessages()">🗑️ Purge Messages</button>
+        </div>
+
+        <div class="message-input">
+            <textarea id="messageInput" placeholder="Type your message here..."></textarea>
+            <button onclick="sendMessage()">📤 Send Message</button>
+        </div>
+
+        <div class="messages-container" id="messagesContainer">
+            <div class="loading">Loading messages...</div>
+        </div>
+
+        <div class="load-more" id="loadMore">
+            <button onclick="loadMoreMessages()">Load More</button>
+        </div>
+    </div>
+
+    <!-- Edit Message Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editModal')">&times;</span>
+            <h3>✏️ Edit Message</h3>
+            <form id="editForm">
+                <input type="hidden" id="editMessageId">
+                <div class="form-group">
+                    <label>Message Content:</label>
+                    <textarea id="editContent" rows="5"></textarea>
+                </div>
+                <button type="submit" class="btn" style="background: #28a745; padding: 12px 24px; border: none; border-radius: 5px; color: white; font-weight: 600; cursor: pointer;">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // channelId එක string එකක් විදියට තියාගන්න (number precision error එක නැති කරන්න)
+        var channelId = "{{ channel_id }}";
+        
+        console.log("Channel ID (string):", channelId);
+        
+        // Check if valid
+        if (!channelId || channelId === "None" || channelId === "") {
+            document.getElementById('messagesContainer').innerHTML = '<div style="padding: 50px; text-align: center; color: #dc3545;">❌ Error: Invalid channel ID</div>';
+            throw new Error('Invalid channel ID');
+        }
+
+        let messages = [];
+        let lastMessageId = null;
+        let hasMore = true;
+        let channelData = null;
+
+        // Load channel info
+        fetch(`/api/channel/${channelId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    console.error('Error loading channel:', data.error);
+                    return;
+                }
+                channelData = data;
+                document.getElementById('channelName').textContent = data.name;
+                document.getElementById('channelId').textContent = `ID: ${data.id}`;
+            })
+            .catch(error => {
+                console.error('Error loading channel info:', error);
+            });
+
+        // Load messages
+        loadMessages();
+
+        function loadMessages(before = null) {
+            let url = `/api/channels/${channelId}/messages?limit=50`;
+            if (before) {
+                url += `&before=${before}`;
+            }
+
+            fetch(url)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        console.error('Error loading messages:', data.error);
+                        document.getElementById('messagesContainer').innerHTML = `<div style="padding: 50px; text-align: center; color: #dc3545;">❌ Error: ${data.error}</div>`;
+                        return;
+                    }
+                    
+                    if (data.messages) {
+                        if (before) {
+                            messages = [...messages, ...data.messages];
+                        } else {
+                            messages = data.messages;
+                        }
+
+                        if (data.messages.length > 0) {
+                            lastMessageId = data.messages[data.messages.length - 1].id;
+                        }
+
+                        if (data.messages.length < 50) {
+                            hasMore = false;
+                            document.getElementById('loadMore').style.display = 'none';
+                        } else {
+                            document.getElementById('loadMore').style.display = 'block';
+                        }
+
+                        displayMessages();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching messages:', error);
+                    document.getElementById('messagesContainer').innerHTML = '<div style="padding: 50px; text-align: center; color: #dc3545;">❌ Error loading messages</div>';
+                });
+        }
+
+        function displayMessages() {
+            const container = document.getElementById('messagesContainer');
+
+            if (messages.length === 0) {
+                container.innerHTML = '<div style="padding: 50px; text-align: center; color: #666;">No messages in this channel</div>';
+                return;
+            }
+
+            let html = '';
+            messages.forEach(msg => {
+                const time = new Date(msg.created_at).toLocaleString();
+                const isBot = msg.author.bot;
+                const botClass = isBot ? 'bot-message' : '';
+
+                html += `<div class="message-item ${botClass}" data-id="${msg.id}">
+                    <div class="message-header">
+                        <div class="message-author">
+                            <div class="author-avatar">${msg.author.name ? msg.author.name.charAt(0).toUpperCase() : '?'}</div>
+                            <span class="author-name">${msg.author.name || 'Unknown'}</span>
+                            ${isBot ? '<span class="author-badge">BOT</span>' : ''}
+                        </div>
+                        <span class="message-time">${time}</span>
+                    </div>
+                    <div class="message-content">${formatMessage(msg.content)}</div>`;
+
+                if (msg.attachments && msg.attachments.length > 0) {
+                    html += '<div class="message-attachments">';
+                    msg.attachments.forEach(att => {
+                        html += `<a href="${att.url}" target="_blank" class="attachment-link">📎 ${att.filename}</a>`;
+                    });
+                    html += '</div>';
+                }
+
+                if (msg.reactions && msg.reactions.length > 0) {
+                    html += '<div class="message-reactions">';
+                    msg.reactions.forEach(reaction => {
+                        html += `<span class="reaction">${reaction.emoji} ${reaction.count}</span>`;
+                    });
+                    html += '</div>';
+                }
+
+                html += `<div class="message-actions">
+                    <button class="action-btn edit-btn" onclick="openEditModal('${msg.id}', ${JSON.stringify(msg.content)})">✏️ Edit</button>
+                    <button class="action-btn delete-btn" onclick="deleteMessage('${msg.id}')">🗑️ Delete</button>
+                </div>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function formatMessage(content) {
+            if (!content) return '<em>No text content</em>';
+            return content.replace(/\n/g, '<br>');
+        }
+
+        function loadMoreMessages() {
+            if (lastMessageId && hasMore) {
+                loadMessages(lastMessageId);
+            }
+        }
+
+        function sendMessage() {
+            const content = document.getElementById('messageInput').value.trim();
+            if (!content) {
+                alert('Please enter a message');
+                return;
+            }
+
+            fetch(`/api/channels/${channelId}/messages`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        content: content
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('messageInput').value = '';
+                        messages = [data, ...messages];
+                        displayMessages();
+                    } else {
+                        alert('Error: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    alert('Error: ' + error);
+                });
+        }
+
+        function openEditModal(messageId, content) {
+            document.getElementById('editMessageId').value = messageId;
+            document.getElementById('editContent').value = content;
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const messageId = document.getElementById('editMessageId').value;
+            const content = document.getElementById('editContent').value;
+
+            if (!content.trim()) {
+                alert('Message content cannot be empty');
+                return;
+            }
+
+            fetch(`/api/messages/${messageId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        channel_id: channelId,
+                        content: content
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Message updated');
+                        closeModal('editModal');
+                        loadMessages(); // Reload messages
+                    } else {
+                        alert('Error: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    alert('Error: ' + error);
+                });
+        });
+
+        function deleteMessage(messageId) {
+            if (!confirm('Are you sure you want to delete this message?')) return;
+
+            fetch(`/api/messages/${messageId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        channel_id: channelId
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Message deleted');
+                        // Remove message from list
+                        messages = messages.filter(m => m.id !== messageId);
+                        displayMessages();
+                    } else {
+                        alert('Error: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    alert('Error: ' + error);
+                });
+        }
+
+        function purgeMessages() {
+            const amount = document.getElementById('purgeAmount').value;
+            const filterUser = document.getElementById('purgeUser').value;
+            const filterBots = document.getElementById('purgeBots').checked;
+
+            if (!amount || amount < 1) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            if (!confirm(`Are you sure you want to purge ${amount} messages? This cannot be undone!`)) return;
+
+            fetch(`/api/channels/${channelId}/purge`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        amount: parseInt(amount),
+                        filter_user: filterUser || null,
+                        filter_bots: filterBots
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`✅ Purged ${data.deleted_count} messages`);
+                        loadMessages(); // Reload messages
+                    } else {
+                        alert('Error: ' + (data.error || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    alert('Error: ' + error);
+                });
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

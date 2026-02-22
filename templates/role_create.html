@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Create Role - Discord Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            background: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        
+        .create-card {
+            background: white;
+            border-radius: 10px;
+            padding: 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .create-card h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 16px;
+        }
+        
+        .form-group input[type="text"],
+        .form-group input[type="color"] {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .permissions-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        
+        .permissions-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+        }
+        
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            background: #218838;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link">👥 Members</a>
+            <a href="/channels" class="nav-link">📺 Channels</a>
+            <a href="/roles" class="nav-link">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="/roles" class="back-btn">← Back to Roles</a>
+
+        <div class="create-card">
+            <h2>➕ Create New Role</h2>
+
+            <form id="createForm">
+                <div class="form-group">
+                    <label>Role Name:</label>
+                    <input type="text" id="roleName" placeholder="e.g., Moderator" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Role Color:</label>
+                    <input type="color" id="roleColor" value="#99aab5">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="roleHoist">
+                    <label for="roleHoist">Display role members separately in member list</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="roleMentionable">
+                    <label for="roleMentionable">Allow anyone to @mention this role</label>
+                </div>
+
+                <div class="permissions-section">
+                    <h3>🔑 Role Permissions</h3>
+                    <div class="permissions-grid" id="permissionsGrid"></div>
+                </div>
+
+                <button type="submit" class="btn">Create Role</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const permissions = [{
+            name: 'Administrator',
+            value: 8
+        }, {
+            name: 'View Audit Log',
+            value: 128
+        }, {
+            name: 'Manage Server',
+            value: 32
+        }, {
+            name: 'Manage Roles',
+            value: 268435456
+        }, {
+            name: 'Manage Channels',
+            value: 16
+        }, {
+            name: 'Kick Members',
+            value: 2
+        }, {
+            name: 'Ban Members',
+            value: 4
+        }, {
+            name: 'Create Instant Invite',
+            value: 1
+        }, {
+            name: 'Change Nickname',
+            value: 67108864
+        }, {
+            name: 'Manage Nicknames',
+            value: 134217728
+        }, {
+            name: 'Manage Emojis',
+            value: 1073741824
+        }, {
+            name: 'Manage Webhooks',
+            value: 536870912
+        }, {
+            name: 'View Channels',
+            value: 1024
+        }, {
+            name: 'Send Messages',
+            value: 2048
+        }, {
+            name: 'Create Public Threads',
+            value: 34359738368
+        }, {
+            name: 'Create Private Threads',
+            value: 68719476736
+        }, {
+            name: 'Send Messages in Threads',
+            value: 274877906944
+        }, {
+            name: 'Send TTS Messages',
+            value: 4096
+        }, {
+            name: 'Manage Messages',
+            value: 8192
+        }, {
+            name: 'Manage Threads',
+            value: 17179869184
+        }, {
+            name: 'Embed Links',
+            value: 16384
+        }, {
+            name: 'Attach Files',
+            value: 32768
+        }, {
+            name: 'Read Message History',
+            value: 65536
+        }, {
+            name: 'Mention Everyone',
+            value: 131072
+        }, {
+            name: 'Use External Emojis',
+            value: 262144
+        }, {
+            name: 'Add Reactions',
+            value: 64
+        }, {
+            name: 'Use Slash Commands',
+            value: 2147483648
+        }, {
+            name: 'Connect',
+            value: 1048576
+        }, {
+            name: 'Speak',
+            value: 2097152
+        }, {
+            name: 'Video',
+            value: 256
+        }, {
+            name: 'Mute Members',
+            value: 4194304
+        }, {
+            name: 'Deafen Members',
+            value: 8388608
+        }, {
+            name: 'Move Members',
+            value: 16777216
+        }, {
+            name: 'Use Voice Activity',
+            value: 33554432
+        }, {
+            name: 'Priority Speaker',
+            value: 256
+        }, {
+            name: 'Request to Speak',
+            value: 4294967296
+        }];
+
+        // Display permissions
+        const permissionsGrid = document.getElementById('permissionsGrid');
+        permissions.forEach(perm => {
+            const div = document.createElement('div');
+            div.className = 'permission-item';
+            div.innerHTML = `
+                <input type="checkbox" id="perm_${perm.value}" value="${perm.value}">
+                <label for="perm_${perm.value}">${perm.name}</label>
+            `;
+            permissionsGrid.appendChild(div);
+        });
+
+        // Handle form submission
+        document.getElementById('createForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            // Calculate permissions value
+            let permissionsValue = 0;
+            document.querySelectorAll('#permissionsGrid input:checked').forEach(cb => {
+                permissionsValue += parseInt(cb.value);
+            });
+
+            const data = {
+                name: document.getElementById('roleName').value,
+                color: document.getElementById('roleColor').value,
+                hoist: document.getElementById('roleHoist').checked,
+                mentionable: document.getElementById('roleMentionable').checked,
+                permissions: permissionsValue
+            };
+
+            fetch('/api/roles/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`✅ Role "${data.role_name}" created successfully!`);
+                        window.location.href = `/roles/${data.role_id}`;
+                    } else {
+                        alert('❌ Error: ' + data.error);
+                    }
+                });
+        });
+    </script>
+</body>
+
+</html>

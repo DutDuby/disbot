@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Role Details - Discord Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .back-btn {
+            display: inline-block;
+            background: #6c757d;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            margin-bottom: 20px;
+        }
+        
+        .role-header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .role-color-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+        }
+        
+        .role-info {
+            flex: 1;
+        }
+        
+        .role-name {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .role-id {
+            color: #666;
+            font-family: monospace;
+            margin-bottom: 10px;
+        }
+        
+        .role-badges {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-hoist {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .badge-mentionable {
+            background: #28a745;
+            color: white;
+        }
+        
+        .badge-managed {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        
+        .info-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #333;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .permissions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .permission-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+        }
+        
+        .members-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .member-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .member-item:hover {
+            background: #e9ecef;
+        }
+        
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background: white;
+            margin: 50px auto;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link">👥 Members</a>
+            <a href="/channels" class="nav-link">📺 Channels</a>
+            <a href="/roles" class="nav-link">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <a href="/roles" class="back-btn">← Back to Roles</a>
+
+        <div id="loading" class="loading">Loading role details...</div>
+
+        <div id="roleContent" style="display: none;">
+            <div class="role-header">
+                <div class="role-color-preview" id="roleColorPreview"></div>
+                <div class="role-info">
+                    <div class="role-name" id="roleName"></div>
+                    <div class="role-id" id="roleId"></div>
+                    <div class="role-badges" id="roleBadges"></div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="openEditModal()">✏️ Edit Role</button>
+                        <button class="btn btn-danger" onclick="openDeleteModal()">🗑️ Delete Role</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Position</div>
+                    <div class="info-value" id="rolePosition"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Color</div>
+                    <div class="info-value" id="roleColor"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Created</div>
+                    <div class="info-value" id="roleCreated"></div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Members</div>
+                    <div class="info-value" id="roleMembers"></div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>🔑 Role Permissions</h3>
+                <div class="permissions-grid" id="permissionsList"></div>
+            </div>
+
+            <div class="section">
+                <h3>👥 Members with this Role</h3>
+                <div class="members-list" id="membersList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Role Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('editModal')">&times;</span>
+            <h3>✏️ Edit Role</h3>
+            <form id="editForm">
+                <div class="form-group">
+                    <label>Role Name:</label>
+                    <input type="text" id="editName" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Role Color:</label>
+                    <input type="color" id="editColor">
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="editHoist">
+                    <label for="editHoist">Display role members separately</label>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="editMentionable">
+                    <label for="editMentionable">Allow anyone to @mention this role</label>
+                </div>
+
+                <button type="submit" class="btn btn-success">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('deleteModal')">&times;</span>
+            <h3>⚠️ Delete Role</h3>
+            <p>Are you sure you want to delete this role? This action cannot be undone!</p>
+            <div class="action-buttons">
+                <button class="btn btn-danger" onclick="deleteRole()">Yes, Delete</button>
+                <button class="btn btn-primary" onclick="closeModal('deleteModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const roleId = {
+            {
+                role_id
+            }
+        };
+        let roleData = null;
+        let allMembers = [];
+
+        // Fetch role data
+        fetch('/api/roles')
+            .then(response => response.json())
+            .then(data => {
+                if (data.roles) {
+                    roleData = data.roles.find(r => r.id === String(roleId));
+                    if (roleData) {
+                        displayRoleInfo();
+                        fetchMembers();
+                    } else {
+                        alert('Role not found');
+                    }
+                }
+            });
+
+        function displayRoleInfo() {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('roleContent').style.display = 'block';
+
+            document.getElementById('roleName').textContent = roleData.name;
+            document.getElementById('roleId').textContent = `ID: ${roleData.id}`;
+            document.getElementById('rolePosition').textContent = roleData.position;
+            document.getElementById('roleColor').textContent = roleData.color || '#99aab5';
+            document.getElementById('roleCreated').textContent = roleData.created_at ? new Date(roleData.created_at).toLocaleDateString() : 'Unknown';
+            document.getElementById('roleMembers').textContent = roleData.member_count || 0;
+
+            // Set color preview
+            const color = roleData.color || '#99aab5';
+            document.getElementById('roleColorPreview').style.backgroundColor = color;
+
+            // Set badges
+            const badges = [];
+            if (roleData.hoist) badges.push('<span class="badge badge-hoist">📌 Displayed Separately</span>');
+            if (roleData.mentionable) badges.push('<span class="badge badge-mentionable">📢 Mentionable</span>');
+            if (roleData.managed) badges.push('<span class="badge badge-managed">🤖 Managed by Integration</span>');
+            document.getElementById('roleBadges').innerHTML = badges.join('');
+
+            // Set edit form values
+            document.getElementById('editName').value = roleData.name;
+            document.getElementById('editColor').value = color;
+            document.getElementById('editHoist').checked = roleData.hoist || false;
+            document.getElementById('editMentionable').checked = roleData.mentionable || false;
+
+            // Display permissions
+            displayPermissions();
+        }
+
+        function displayPermissions() {
+            const permissions = [
+                'administrator', 'view_audit_log', 'manage_guild', 'manage_roles', 'manage_channels',
+                'kick_members', 'ban_members', 'create_instant_invite', 'change_nickname', 'manage_nicknames',
+                'manage_emojis', 'manage_webhooks', 'view_channel', 'send_messages', 'create_public_threads',
+                'create_private_threads', 'send_messages_in_threads', 'send_tts_messages', 'manage_messages',
+                'manage_threads', 'embed_links', 'attach_files', 'read_message_history', 'mention_everyone',
+                'use_external_emojis', 'use_external_stickers', 'add_reactions', 'use_application_commands',
+                'use_embedded_activities', 'create_polls', 'send_voice_messages', 'connect', 'speak', 'stream',
+                'mute_members', 'deafen_members', 'move_members', 'use_voice_activation', 'priority_speaker',
+                'request_to_speak', 'use_soundboard', 'use_external_sounds'
+            ];
+
+            let html = '';
+            permissions.forEach(perm => {
+                const hasPerm = roleData.permissions & getPermissionValue(perm);
+                html += `<div class="permission-item">
+                    <input type="checkbox" ${hasPerm ? 'checked' : ''} disabled>
+                    <span>${formatPermissionName(perm)}</span>
+                </div>`;
+            });
+
+            document.getElementById('permissionsList').innerHTML = html;
+        }
+
+        function getPermissionValue(permName) {
+            const permMap = {
+                'administrator': 8,
+                'view_audit_log': 128,
+                'manage_guild': 32,
+                'manage_roles': 268435456,
+                'manage_channels': 16,
+                'kick_members': 2,
+                'ban_members': 4,
+                'create_instant_invite': 1,
+                'change_nickname': 67108864,
+                'manage_nicknames': 134217728,
+                'manage_emojis': 1073741824,
+                'manage_webhooks': 536870912,
+                'view_channel': 1024,
+                'send_messages': 2048,
+                'create_public_threads': 34359738368,
+                'create_private_threads': 68719476736,
+                'send_messages_in_threads': 274877906944,
+                'send_tts_messages': 4096,
+                'manage_messages': 8192,
+                'manage_threads': 17179869184,
+                'embed_links': 16384,
+                'attach_files': 32768,
+                'read_message_history': 65536,
+                'mention_everyone': 131072,
+                'use_external_emojis': 262144,
+                'use_external_stickers': 262144,
+                'add_reactions': 64,
+                'use_application_commands': 2147483648,
+                'use_embedded_activities': 2147483648,
+                'create_polls': 2147483648,
+                'send_voice_messages': 1024,
+                'connect': 1048576,
+                'speak': 2097152,
+                'stream': 256,
+                'mute_members': 4194304,
+                'deafen_members': 8388608,
+                'move_members': 16777216,
+                'use_voice_activation': 33554432,
+                'priority_speaker': 256,
+                'request_to_speak': 4294967296,
+                'use_soundboard': 8589934592,
+                'use_external_sounds': 17179869184
+            };
+            return permMap[permName] || 0;
+        }
+
+        function formatPermissionName(name) {
+            return name.split('_').map(word =>
+                word.charAt(0).toUpperCase() + word.slice(1)
+            ).join(' ');
+        }
+
+        function fetchMembers() {
+            fetch('/api/members')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.members) {
+                        allMembers = data.members;
+                        displayMembers();
+                    }
+                });
+        }
+
+        function displayMembers() {
+            const membersWithRole = allMembers.filter(m =>
+                m.roles.some(r => r.id === roleData.id)
+            );
+
+            if (membersWithRole.length === 0) {
+                document.getElementById('membersList').innerHTML = '<div style="text-align: center; color: #666;">No members have this role</div>';
+                return;
+            }
+
+            let html = '';
+            membersWithRole.forEach(member => {
+                html += `<a href="/members/${member.id}" class="member-item">
+                    <div class="member-avatar">${member.name.charAt(0).toUpperCase()}</div>
+                    <div>
+                        <div>${member.display_name}</div>
+                        <div style="font-size: 12px; color: #666;">${member.nick || member.name}</div>
+                    </div>
+                </a>`;
+            });
+
+            document.getElementById('membersList').innerHTML = html;
+        }
+
+        function openEditModal() {
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function openDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const data = {
+                name: document.getElementById('editName').value,
+                color: document.getElementById('editColor').value,
+                hoist: document.getElementById('editHoist').checked,
+                mentionable: document.getElementById('editMentionable').checked
+            };
+
+            fetch(`/api/roles/${roleId}/edit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Role updated successfully!');
+                        location.reload();
+                    } else {
+                        alert('❌ Error: ' + data.error);
+                    }
+                });
+        });
+
+        function deleteRole() {
+            fetch(`/api/roles/${roleId}/delete`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert('✅ Role deleted successfully!');
+                        window.location.href = '/roles';
+                    } else {
+                        alert('❌ Error: ' + data.error);
+                    }
+                });
+        }
+
+        window.onclick = function(event) {
+            if (event.target.className === 'modal') {
+                event.target.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+
+</html>

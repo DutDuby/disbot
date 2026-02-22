@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - CYPHER BOT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-link:hover {
+            background: #f0f0f0;
+        }
+        
+        .nav-link.disabled {
+            opacity: 0.5;
+            pointer-events: none;
+            cursor: not-allowed;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .logout-btn:hover {
+            background: #c82333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .server-setup-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .server-setup-card h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .server-setup-card p {
+            opacity: 0.9;
+            margin-bottom: 25px;
+        }
+        
+        .server-input-group {
+            display: flex;
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .server-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            color: #333;
+            font-family: monospace;
+        }
+        
+        .server-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3);
+        }
+        
+        .server-btn {
+            background: white;
+            color: #667eea;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .server-btn:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .disconnect-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .disconnect-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+        
+        .current-server-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .current-server-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .server-id-display {
+            background: #f0f0f0;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .connection-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .status-connected {
+            background: #d4edda;
+            color: #28a745;
+        }
+        
+        .status-disconnected {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+        
+        .status-pulse {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        .pulse-connected {
+            background: #28a745;
+            box-shadow: 0 0 10px #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        .pulse-disconnected {
+            background: #dc3545;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+        
+        .status-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .status-online {
+            background: #28a745;
+            box-shadow: 0 0 10px #28a745;
+        }
+        
+        .status-offline {
+            background: #dc3545;
+        }
+        
+        .status-unknown {
+            background: #ffc107;
+        }
+        
+        .status-no-guild {
+            background: #6c757d;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Nuke Card Special Styles */
+        .nuke-card {
+            border: 3px solid #dc3545;
+            background: #fff5f5;
+            animation: nukePulse 2s infinite;
+        }
+        
+        .nuke-card h3 {
+            color: #dc3545 !important;
+        }
+        
+        .nuke-card label {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .nuke-card input {
+            border-color: #dc3545;
+        }
+        
+        .nuke-card input:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.2);
+        }
+        
+        @keyframes nukePulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(220, 53, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(220, 53, 69, 0);
+            }
+        }
+        
+        .nuke-btn {
+            background: #dc3545 !important;
+            font-weight: bold !important;
+            letter-spacing: 1px;
+        }
+        
+        .nuke-btn:hover {
+            background: #c82333 !important;
+        }
+        
+        .warning-icon {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        input,
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+        
+        button:hover:not(:disabled) {
+            background: #5a67d8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .ban-btn {
+            background: #dc3545;
+        }
+        
+        .ban-btn:hover:not(:disabled) {
+            background: #c82333;
+        }
+        
+        .kick-btn {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .kick-btn:hover:not(:disabled) {
+            background: #e0a800;
+        }
+        
+        .nickname-btn {
+            background: #17a2b8;
+        }
+        
+        .nickname-btn:hover:not(:disabled) {
+            background: #138496;
+        }
+        
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+        
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .info-text {
+            color: #666;
+            font-size: 12px;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .quick-tip {
+            background: #e7f5ff;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #b8e0ff;
+            color: #004085;
+            font-size: 13px;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .current-server-card {
+                flex-direction: column;
+                text-align: center;
+            }
+            .current-server-info {
+                justify-content: center;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link {% if not guild_id %}disabled{% endif %}">👥 Members</a>
+            <a href="/channels" class="nav-link {% if not guild_id %}disabled{% endif %}">📺 Channels</a>
+            <a href="/roles" class="nav-link {% if not guild_id %}disabled{% endif %}">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link {% if not guild_id %}disabled{% endif %}">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link {% if not guild_id %}disabled{% endif %}">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %} 
+            {% if messages %} 
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %} 
+            {% endif %} 
+        {% endwith %} 
+        
+        {% if not guild_id %}
+        <!-- Server Setup Card - Show when no server ID is set -->
+        <div class="server-setup-card">
+            <h2>🔌 Connect to a Discord Server</h2>
+            <p>Enter your Discord Server ID to start managing your server. The bot must be invited to this server.</p>
+
+            <form method="POST" action="/set-guild">
+                <div class="server-input-group">
+                    <input type="text" class="server-input" name="guild_id" placeholder="Enter Discord Server ID (e.g., 123456789012345678)" pattern="[0-9]{17,20}" title="Discord Server ID must be 17-20 digits" required>
+                    <button type="submit" class="server-btn">🔌 Connect</button>
+                </div>
+            </form>
+
+            <div class="quick-tip" style="margin-top: 30px; text-align: left;">
+                <strong>📌 How to find your Server ID:</strong>
+                <ol style="margin-top: 10px; margin-left: 20px;">
+                    <li>Enable Developer Mode in Discord (Settings → Advanced → Developer Mode)</li>
+                    <li>Right-click on your server name/icon</li>
+                    <li>Select "Copy ID"</li>
+                    <li>Paste it in the field above</li>
+                </ol>
+            </div>
+        </div>
+        {% else %}
+        <!-- Current Server Info -->
+        <div class="current-server-card">
+            <div class="current-server-info">
+                <span class="server-id-display">{{ guild_id }}</span>
+                <div class="connection-status 
+                        {% if connected %}
+                            status-connected
+                        {% else %}
+                            status-disconnected
+                        {% endif %}">
+                    <span class="status-pulse 
+                            {% if connected %}
+                                pulse-connected
+                            {% else %}
+                                pulse-disconnected
+                            {% endif %}">
+                    </span> 
+                    {% if connected %} 
+                        ✅ Connected to Server 
+                    {% else %} 
+                        ❌ Not Connected - Check if bot is in server 
+                    {% endif %}
+                </div>
+            </div>
+            <form method="POST" action="/disconnect-guild">
+                <button type="submit" class="disconnect-btn">🔌 Disconnect</button>
+            </form>
+        </div>
+
+        <!-- Bot Status -->
+        <div class="status-card">
+            <div class="status-indicator 
+                    {% if bot_status == 'online' %}
+                        status-online
+                    {% elif bot_status == 'offline' %}
+                        status-offline
+                    {% elif bot_status == 'no_guild' %}
+                        status-no-guild
+                    {% else %}
+                        status-unknown
+                    {% endif %}">
+            </div>
+            <div>
+                <strong>Bot Status:</strong> 
+                {% if bot_status == 'online' %}
+                    <span style="color: #28a745;">🟢 Online</span> 
+                    {% if bot_info and bot_info.guild_connected %}
+                        <span style="color: #666; margin-left: 10px;">(Connected to server)</span> 
+                    {% endif %} 
+                {% elif bot_status == 'offline' %}
+                    <span style="color: #dc3545;">🔴 Offline</span> 
+                {% elif bot_status == 'no_guild' %}
+                    <span style="color: #6c757d;">⚪ No Server Selected</span> 
+                {% else %}
+                    <span style="color: #ffc107;">🟡 Unknown</span> 
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Action Grid - Only shown when connected -->
+        {% if connected %}
+        <div class="grid">
+            <!-- Nickname Card -->
+            <div class="card">
+                <h3>✏️ Change Nickname</h3>
+                <form method="POST" action="/nickname">
+                    <div class="form-group">
+                        <label>Discord User ID:</label>
+                        <input type="text" name="user_id" placeholder="e.g., 123456789012345678" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>New Nickname (leave empty to reset):</label>
+                        <input type="text" name="nickname" placeholder="Enter new nickname">
+                    </div>
+
+                    <button type="submit" class="nickname-btn">✏️ Change Nickname</button>
+                </form>
+            </div>
+
+            <!-- Ban Card -->
+            <div class="card">
+                <h3>⛔ Ban User</h3>
+                <form method="POST" action="/ban">
+                    <div class="form-group">
+                        <label>Discord User ID:</label>
+                        <input type="text" name="user_id" placeholder="e.g., 123456789012345678" required>
+                        <div class="info-text">
+                            <span>ℹ️</span>
+                            <span>Right-click on user → Copy ID (Developer Mode must be enabled)</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Reason (optional):</label>
+                        <textarea name="reason" placeholder="Enter ban reason..."></textarea>
+                    </div>
+
+                    <button type="submit" class="ban-btn">⛔ Ban User</button>
+                </form>
+            </div>
+
+            <!-- Kick Card -->
+            <div class="card">
+                <h3>👢 Kick User</h3>
+                <form method="POST" action="/kick">
+                    <div class="form-group">
+                        <label>Discord User ID:</label>
+                        <input type="text" name="user_id" placeholder="e.g., 123456789012345678" required>
+                        <div class="info-text">
+                            <span>ℹ️</span>
+                            <span>Right-click on user → Copy ID (Developer Mode must be enabled)</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Reason (optional):</label>
+                        <textarea name="reason" placeholder="Enter kick reason..."></textarea>
+                    </div>
+
+                    <button type="submit" class="kick-btn">👢 Kick User</button>
+                </form>
+            </div>
+
+            <!-- Timeout Card -->
+            <div class="card">
+                <h3>⏰ Timeout User</h3>
+                <form method="POST" action="/timeout">
+                    <div class="form-group">
+                        <label>Discord User ID:</label>
+                        <input type="text" name="user_id" placeholder="e.g., 123456789012345678" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duration (minutes):</label>
+                        <select name="duration">
+                            <option value="5">5 minutes</option>
+                            <option value="15">15 minutes</option>
+                            <option value="30">30 minutes</option>
+                            <option value="60" selected>1 hour</option>
+                            <option value="120">2 hours</option>
+                            <option value="360">6 hours</option>
+                            <option value="720">12 hours</option>
+                            <option value="1440">24 hours</option>
+                            <option value="2880">48 hours</option>
+                            <option value="4320">72 hours</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Reason (optional):</label>
+                        <textarea name="reason" placeholder="Enter timeout reason..."></textarea>
+                    </div>
+
+                    <button type="submit">⏰ Timeout User</button>
+                </form>
+            </div>
+
+            <!-- NUKE CARD - New Danger Option -->
+            <div class="card nuke-card">
+                <h3>
+                    <span class="warning-icon">💣</span> 
+                    NUKE SERVER
+                </h3>
+                <form method="POST" action="/nuke" onsubmit="return confirmNuke()">
+                    <div class="form-group">
+                        <label>⚠️ TYPE 'CONFIRM' TO PROCEED:</label>
+                        <input type="text" name="confirmation" placeholder="Type CONFIRM here" required 
+                               pattern="CONFIRM" title="You must type CONFIRM exactly">
+                        <div class="info-text" style="color: #dc3545;">
+                            <span>⚠️</span>
+                            <span>This will DELETE ALL CHANNELS! This cannot be undone!</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Reason (optional):</label>
+                        <textarea name="reason" placeholder="Why are you nuking the server?"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="nuke-btn">💣 NUKE SERVER</button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+        <!-- Not Connected Message -->
+        <div class="alert alert-warning">
+            <strong>⚠️ Bot not connected to server!</strong>
+            <p style="margin-top: 10px;">Make sure the bot is invited to this server and has proper permissions.</p>
+            <p style="margin-top: 5px;">You can still use the navigation menu to browse once connected.</p>
+        </div>
+        {% endif %} 
+        {% endif %}
+    </div>
+
+    <script>
+        // Validate Server ID input (only numbers)
+        var serverInput = document.querySelector('.server-input');
+        if (serverInput) {
+            serverInput.addEventListener('input', function(e) {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+        }
+
+        // Auto-hide alerts after 5 seconds
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            for (var i = 0; i < alerts.length; i++) {
+                var alert = alerts[i];
+                alert.style.transition = 'opacity 0.5s';
+                alert.style.opacity = '0';
+                (function(alertElement) {
+                    setTimeout(function() {
+                        if (alertElement && alertElement.parentNode) {
+                            alertElement.parentNode.removeChild(alertElement);
+                        }
+                    }, 500);
+                })(alert);
+            }
+        }, 5000);
+
+        // Nuke confirmation function
+        function confirmNuke() {
+            return confirm("💣💣💣 WARNING 💣💣💣\n\nAre you ABSOLUTELY sure you want to NUKE the server?\n\nThis will DELETE ALL CHANNELS and create a new one!\n\nThis action CANNOT be undone!");
+        }
+
+        // Auto-refresh status when connected
+        function refreshStatus() {
+            fetch('/api/status')
+                .then(function(response) {
+                    return response.json();
+                })
+                .then(function(data) {
+                    var statusIndicator = document.querySelector('.status-indicator');
+                    var statusText = document.querySelector('.status-card span:first-child');
+                    var connectionStatus = document.querySelector('.connection-status');
+
+                    if (statusIndicator && statusText) {
+                        if (data.status === 'online') {
+                            statusIndicator.className = 'status-indicator status-online';
+                            statusText.innerHTML = '🟢 Online';
+
+                            if (connectionStatus && data.data && data.data.guild_connected) {
+                                connectionStatus.className = 'connection-status status-connected';
+                                connectionStatus.innerHTML = '<span class="status-pulse pulse-connected"></span> ✅ Connected to Server';
+                            } else if (connectionStatus) {
+                                connectionStatus.className = 'connection-status status-disconnected';
+                                connectionStatus.innerHTML = '<span class="status-pulse pulse-disconnected"></span> ❌ Not Connected';
+                            }
+                        } else if (data.status === 'offline') {
+                            statusIndicator.className = 'status-indicator status-offline';
+                            statusText.innerHTML = '🔴 Offline';
+
+                            if (connectionStatus) {
+                                connectionStatus.className = 'connection-status status-disconnected';
+                                connectionStatus.innerHTML = '<span class="status-pulse pulse-disconnected"></span> ❌ Not Connected';
+                            }
+                        } else if (data.status === 'no_guild') {
+                            statusIndicator.className = 'status-indicator status-no-guild';
+                            statusText.innerHTML = '⚪ No Server Selected';
+                            
+                            if (connectionStatus) {
+                                connectionStatus.className = 'connection-status status-disconnected';
+                                connectionStatus.innerHTML = '<span class="status-pulse pulse-disconnected"></span> ❌ Not Connected';
+                            }
+                        }
+                    }
+                })
+                .catch(function(error) {
+                    console.log('Error refreshing status:', error);
+                    var statusIndicator = document.querySelector('.status-indicator');
+                    var statusText = document.querySelector('.status-card span:first-child');
+                    if (statusIndicator) {
+                        statusIndicator.className = 'status-indicator status-offline';
+                    }
+                    if (statusText) {
+                        statusText.innerHTML = '🔴 Offline';
+                    }
+                });
+        }
+
+        // Check if we should start auto-refresh
+        var hasGuildId = {% if guild_id %}true{% else %}false{% endif %};
+        if (hasGuildId) {
+            // Initial refresh
+            refreshStatus();
+            // Set interval for auto-refresh
+            setInterval(refreshStatus, 10000);
+        }
+    </script>
+</body>
+</html>

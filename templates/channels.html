@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Channels - Discord Bot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header h2 {
+            color: #333;
+        }
+        
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .category {
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .category-header {
+            background: #667eea;
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .channel-list {
+            padding: 10px;
+        }
+        
+        .channel-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.3s;
+        }
+        
+        .channel-item:hover {
+            background: #f9f9f9;
+        }
+        
+        .channel-item:last-child {
+            border-bottom: none;
+        }
+        
+        .channel-icon {
+            width: 30px;
+            font-size: 20px;
+            margin-right: 15px;
+        }
+        
+        .channel-info {
+            flex: 1;
+        }
+        
+        .channel-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .channel-details {
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .channel-details span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .channel-id {
+            color: #999;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .header {
+                flex-direction: column;
+            }
+            .channel-details {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link">👥 Members</a>
+            <a href="/channels" class="nav-link">📺 Channels</a>
+            <a href="/roles" class="nav-link">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h2>📺 Server Channels</h2>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-item">
+                <span class="stat-label">Total Channels:</span>
+                <span class="stat-value" id="totalChannels">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Text Channels:</span>
+                <span class="stat-value" id="textChannels">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Voice Channels:</span>
+                <span class="stat-value" id="voiceChannels">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Categories:</span>
+                <span class="stat-value" id="categories">0</span>
+            </div>
+        </div>
+
+        <div id="channelsContainer">
+            <div class="loading">Loading channels...</div>
+        </div>
+    </div>
+
+    <script>
+        // Fetch channels on load
+        fetch('/api/channels')
+            .then(response => response.json())
+            .then(data => {
+                if (data.channels) {
+                    displayChannels(data.channels);
+                    updateStats(data.channels);
+                } else {
+                    document.getElementById('channelsContainer').innerHTML = '<div class="loading">Error loading channels</div>';
+                }
+            })
+            .catch(error => {
+                document.getElementById('channelsContainer').innerHTML = '<div class="loading">Error loading channels</div>';
+            });
+
+        function updateStats(channels) {
+            const textChannels = channels.filter(c => c.type.includes('text')).length;
+            const voiceChannels = channels.filter(c => c.type.includes('voice')).length;
+            const categories = channels.filter(c => c.type.includes('category')).length;
+
+            document.getElementById('totalChannels').textContent = channels.length;
+            document.getElementById('textChannels').textContent = textChannels;
+            document.getElementById('voiceChannels').textContent = voiceChannels;
+            document.getElementById('categories').textContent = categories;
+        }
+
+        function displayChannels(channels) {
+            // Group channels by category
+            const categories = {};
+            const uncategorized = [];
+
+            channels.forEach(channel => {
+                if (channel.type.includes('category')) {
+                    categories[channel.id] = {
+                        name: channel.name,
+                        id: channel.id,
+                        channels: []
+                    };
+                }
+            });
+
+            channels.forEach(channel => {
+                if (!channel.type.includes('category')) {
+                    if (channel.category && categories[channel.category]) {
+                        categories[channel.category].channels.push(channel);
+                    } else {
+                        uncategorized.push(channel);
+                    }
+                }
+            });
+
+            let html = '';
+
+            // Display categories with their channels
+            Object.values(categories).forEach(category => {
+                if (category.channels.length > 0) {
+                    html += `<div class="category">
+                        <div class="category-header">📁 ${category.name}</div>
+                        <div class="channel-list">`;
+
+                    category.channels.sort((a, b) => a.position - b.position).forEach(channel => {
+                        html += getChannelHTML(channel);
+                    });
+
+                    html += `</div></div>`;
+                }
+            });
+
+            // Display uncategorized channels
+            if (uncategorized.length > 0) {
+                html += `<div class="category">
+                    <div class="category-header">📁 Uncategorized</div>
+                    <div class="channel-list">`;
+
+                uncategorized.sort((a, b) => a.position - b.position).forEach(channel => {
+                    html += getChannelHTML(channel);
+                });
+
+                html += `</div></div>`;
+            }
+
+            document.getElementById('channelsContainer').innerHTML = html;
+        }
+
+        function getChannelHTML(channel) {
+            const icon = channel.type.includes('text') ? '💬' :
+                channel.type.includes('voice') ? '🔊' :
+                channel.type.includes('announcement') ? '📢' :
+                channel.type.includes('forum') ? '📋' : '📌';
+
+            let details = '';
+
+            if (channel.type.includes('text')) {
+                if (channel.topic) {
+                    details += `<span>📝 Topic: ${channel.topic.substring(0, 50)}${channel.topic.length > 50 ? '...' : ''}</span>`;
+                }
+                if (channel.slowmode_delay > 0) {
+                    details += `<span>⏱️ Slowmode: ${channel.slowmode_delay}s</span>`;
+                }
+                if (channel.nsfw) {
+                    details += `<span>🔞 NSFW</span>`;
+                }
+            } else if (channel.type.includes('voice')) {
+                details += `<span>🔊 Bitrate: ${channel.bitrate / 1000}kbps</span>`;
+                if (channel.user_limit > 0) {
+                    details += `<span>👥 User Limit: ${channel.user_limit}</span>`;
+                }
+            }
+
+            return `<div class="channel-item">
+                <div class="channel-icon">${icon}</div>
+                <div class="channel-info">
+                    <div class="channel-name">${channel.name}</div>
+                    <div class="channel-details">
+                        <span class="channel-id">ID: ${channel.id}</span>
+                        ${details}
+                    </div>
+                </div>
+            </div>`;
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Voice Monitor - Discord Bot</title>
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .navbar h1 {
+            color: #333;
+            font-size: 24px;
+        }
+        
+        .navbar h1 span {
+            color: #667eea;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .nav-link {
+            color: #667eea;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+        }
+        
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .header h2 {
+            color: #333;
+        }
+        
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            color: #333;
+            font-weight: 600;
+            font-size: 18px;
+        }
+        
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #28a745;
+        }
+        
+        .pulse {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+        
+        .voice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .voice-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .voice-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .voice-name {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .voice-count {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .voice-details {
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            gap: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .members-list {
+            padding: 15px;
+        }
+        
+        .member-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .member-item:last-child {
+            border-bottom: none;
+        }
+        
+        .member-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        
+        .member-info {
+            flex: 1;
+        }
+        
+        .member-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .member-status {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .badge-deaf {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .badge-mute {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .badge-stream {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .badge-video {
+            background: #28a745;
+            color: white;
+        }
+        
+        .empty-channel {
+            padding: 30px;
+            text-align: center;
+            color: #666;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .voice-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .voice-details {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="navbar">
+        <h1>Discord <span>CYPHER BOT</span></h1>
+        <div class="nav-links">
+            <a href="/dashboard" class="nav-link">🏠 Dashboard</a>
+            <a href="/members" class="nav-link">👥 Members</a>
+            <a href="/channels" class="nav-link">📺 Channels</a>
+            <a href="/roles" class="nav-link">📋 Roles</a>
+            <a href="/voice-monitor" class="nav-link">🎤 Voice Monitor</a>
+            <a href="/permissions" class="nav-link">🔑 Permissions</a>
+            <a href="/logout" class="logout-btn">Logout</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="header">
+            <h2>🎤 Live Voice Channel Monitor</h2>
+            <div class="live-indicator">
+                <div class="pulse"></div>
+                <span>LIVE</span>
+            </div>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stat-item">
+                <span class="stat-label">Total Voice Channels:</span>
+                <span class="stat-value" id="totalChannels">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Members in Voice:</span>
+                <span class="stat-value" id="totalMembers">0</span>
+            </div>
+        </div>
+
+        <div class="voice-grid" id="voiceGrid">
+            <div class="loading">Connecting to voice monitor...</div>
+        </div>
+    </div>
+
+    <script>
+        const socket = io('{{ BOT_API_URL }}');
+        let voiceData = null;
+
+        // Connect to voice monitor
+        socket.on('connect', function() {
+            console.log('Connected to voice monitor');
+            socket.emit('start_voice_monitor', {
+                api_key: '{{ BOT_API_KEY }}',
+                room: 'voice_monitor'
+            });
+        });
+
+        // Receive voice updates
+        socket.on('voice_update', function(data) {
+            console.log('Voice update received');
+            voiceData = data;
+            displayVoiceData();
+        });
+
+        // Handle connection error
+        socket.on('connect_error', function(error) {
+            console.error('Connection error:', error);
+            document.getElementById('voiceGrid').innerHTML =
+                '<div class="loading">Failed to connect to voice monitor. Make sure the bot is running.</div>';
+        });
+
+        function displayVoiceData() {
+            if (!voiceData || !voiceData.voice_channels) return;
+
+            document.getElementById('totalChannels').textContent = voiceData.voice_channels.length;
+            document.getElementById('totalMembers').textContent = voiceData.total_voice_members || 0;
+
+            let html = '';
+
+            voiceData.voice_channels.forEach(channel => {
+                const bitrateMbps = (channel.bitrate / 1000).toFixed(0);
+                const userLimit = channel.user_limit > 0 ? channel.user_limit : '∞';
+
+                html += `<div class="voice-card">
+                    <div class="voice-header">
+                        <span class="voice-name">🔊 ${channel.name}</span>
+                        <span class="voice-count">${channel.member_count}/${userLimit}</span>
+                    </div>
+                    <div class="voice-details">
+                        <span>📊 Bitrate: ${bitrateMbps}kbps</span>
+                        <span>📁 Category: ${channel.category || 'None'}</span>
+                    </div>`;
+
+                if (channel.members && channel.members.length > 0) {
+                    html += '<div class="members-list">';
+
+                    channel.members.forEach(member => {
+                        html += `<div class="member-item">
+                            <div class="member-avatar">${member.name.charAt(0).toUpperCase()}</div>
+                            <div class="member-info">
+                                <div class="member-name">${member.display_name} ${member.bot ? '🤖' : ''}</div>
+                                <div class="member-status">`;
+
+                        if (member.voice.deaf) {
+                            html += '<span class="status-badge badge-deaf">Server Deaf</span>';
+                        }
+                        if (member.voice.mute) {
+                            html += '<span class="status-badge badge-mute">Server Mute</span>';
+                        }
+                        if (member.voice.self_deaf) {
+                            html += '<span class="status-badge badge-deaf">Self Deaf</span>';
+                        }
+                        if (member.voice.self_mute) {
+                            html += '<span class="status-badge badge-mute">Self Mute</span>';
+                        }
+                        if (member.voice.self_stream) {
+                            html += '<span class="status-badge badge-stream">Streaming</span>';
+                        }
+                        if (member.voice.self_video) {
+                            html += '<span class="status-badge badge-video">Video</span>';
+                        }
+                        if (member.voice.requested_to_speak_at) {
+                            html += '<span class="status-badge badge-info">Requested to Speak</span>';
+                        }
+
+                        html += `</div>
+                            </div>
+                        </div>`;
+                    });
+
+                    html += '</div>';
+                } else {
+                    html += '<div class="empty-channel">🔇 No members in this voice channel</div>';
+                }
+
+                html += '</div>';
+            });
+
+            document.getElementById('voiceGrid').innerHTML = html;
+        }
+
+        // Refresh data every 5 seconds as backup
+        setInterval(function() {
+            if (!voiceData) {
+                fetch('/api/voice/status')
+                    .then(response => response.json())
+                    .then(data => {
+                        voiceData = data;
+                        displayVoiceData();
+                    });
+            }
+        }, 5000);
+    </script>
+</body>
+
+</html>
